@@ -1,0 +1,84 @@
+#Q1
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Travel Plan Booking</title>
+</head>
+<body bgcolor="lightblue">
+
+    <center>
+        <h1>Travel Agency</h1>
+        <h2>Travel Plan Booking Form</h2>
+
+        <form>
+            <table cellpadding="8">
+
+                <tr>
+                    <td>Name:</td>
+                    <td><input type="text" name="name" placeholder="Enter Name"></td>
+                </tr>
+
+                <tr>
+                    <td>Address:</td>
+                    <td><textarea name="address" rows="3" cols="25"></textarea></td>
+                </tr>
+
+                <tr>
+                    <td>Contact No:</td>
+                    <td><input type="text" name="contact" placeholder="Enter Contact No"></td>
+                </tr>
+
+                <tr>
+                    <td>Gender:</td>
+                    <td>
+                        <input type="radio" name="gender" value="Male"> Male
+                        <input type="radio" name="gender" value="Female"> Female
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>Preferred Season:</td>
+                    <td>
+                        <input type="checkbox" name="season" value="Summer"> Summer
+                        <input type="checkbox" name="season" value="Winter"> Winter
+                        <input type="checkbox" name="season" value="Monsoon"> Monsoon
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>Location Type:</td>
+                    <td>
+                        <select name="location">
+                            <option>Select Location</option>
+                            <option>Hill Station</option>
+                            <option>Beach</option>
+                            <option>Historical Place</option>
+                            <option>Adventure Place</option>
+                            <option>Religious Place</option>
+                        </select>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>Suggestions:</td>
+                    <td>
+                        <textarea name="suggestions" rows="3" cols="25"></textarea>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td colspan="2" align="center">
+                        <input type="submit" value="Submit">
+                        <input type="reset" value="Reset">
+                    </td>
+                </tr>
+
+            </table>
+        </form>
+    </center>
+
+</body>
+</html>
+
+
+#Q2================================================================================================
