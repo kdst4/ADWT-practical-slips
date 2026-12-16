@@ -30,3 +30,49 @@
 
 </body>
 </html>
+
+q2==========================================================================
+// 1. Create Database
+use InventoryDB
+
+// 2. Create Collections
+db.createCollection("Item")
+db.createCollection("Warehouse")
+
+// 3. Insert 5 Item Documents
+db.Item.insertMany([
+    {iid:1, name:"Planner", tags:["Office","Paper","Book"], qty:400, status:"A", height:10},
+    {iid:2, name:"Pen", tags:["Writing","Stationery"], qty:250, status:"B", height:5},
+    {iid:3, name:"Notebook", tags:["Paper","Study","Office","Book","School"], qty:40, status:"B", height:12},
+    {iid:4, name:"Pencil", tags:["Writing","School"], qty:30, status:"A", height:9},
+    {iid:5, name:"Marker", tags:["Office","Writing","Color"], qty:500, status:"A", height:7}
+])
+
+// 4. Insert 5 Warehouse Documents
+db.Warehouse.insertMany([
+    {wid:1, warehouse:"Nashik", item:"Planner", stock:15},
+    {wid:2, warehouse:"Pune", item:"Pen", stock:100},
+    {wid:3, warehouse:"Mumbai", item:"Notebook", stock:10},
+    {wid:4, warehouse:"Nashik", item:"Pencil", stock:50},
+    {wid:5, warehouse:"Pune", item:"Planner", stock:12}
+])
+
+// a. List all items whose quantity is greater than 300
+db.Item.find({qty:{$gt:300}})
+
+// b. List all items having tags less than 5
+db.Item.find({$expr:{$lt:[{$size:"$tags"},5]}})
+
+// c. Status B OR quantity less than 50 AND height greater than 8
+db.Item.find({
+    $or:[
+        {status:"B"},
+        {qty:{$lt:50}, height:{$gt:8}}
+    ]
+})
+
+// d. Find warehouses having Planner with stock less than 20
+db.Warehouse.find({
+    item:"Planner",
+    stock:{$lt:20}
+})
