@@ -1,0 +1,49 @@
+// 1. Create Database
+use InsuranceDB
+
+// 2. Create Collections
+db.createCollection("Customer")
+db.createCollection("Policy")
+
+// 3. Insert 5 Customer Documents
+db.Customer.insertMany([
+    {cid:1, name:"Rahul", city:"Nashik"},
+    {cid:2, name:"Amit", city:"Pune"},
+    {cid:3, name:"Priya", city:"Mumbai"},
+    {cid:4, name:"Sneha", city:"Nashik"},
+    {cid:5, name:"Rohit", city:"Pune"}
+])
+
+// 4. Insert 5 Policy Documents
+db.Policy.insertMany([
+    {pid:101, cid:1, policyName:"Komal Jeevan", company:"LIC", type:"Monthly", premium:1000},
+    {pid:102, cid:2, policyName:"Jeevan Anand", company:"LIC", type:"Half Yearly", premium:5000},
+    {pid:103, cid:3, policyName:"Life Secure", company:"HDFC", type:"Monthly", premium:1500},
+    {pid:104, cid:4, policyName:"Komal Jeevan", company:"LIC", type:"Half Yearly", premium:4000},
+    {pid:105, cid:5, policyName:"Life Cover", company:"ICICI", type:"Yearly", premium:8000}
+])
+
+// 5. Display Customers Who Have Taken Komal Jeevan Policy
+db.Policy.aggregate([
+    {$match:{policyName:"Komal Jeevan"}},
+    {$lookup:{
+        from:"Customer",
+        localField:"cid",
+        foreignField:"cid",
+        as:"CustomerDetails"
+    }}
+])
+
+// 6. Display Average Premium Amount
+db.Policy.aggregate([
+    {$group:{_id:null, averagePremium:{$avg:"$premium"}}}
+])
+
+// 7. Increase Premium by 5% for Monthly Policy
+db.Policy.updateMany(
+    {type:"Monthly"},
+    {$mul:{premium:1.05}}
+)
+
+// 8. Count Customers Who Have Taken Half Yearly Policy
+db.Policy.countDocuments({type:"Half Yearly"})
