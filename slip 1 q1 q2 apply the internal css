@@ -1,0 +1,145 @@
+#Slip 1 – Question 1 (HTML)
+#Question: Write the HTML5 code for generating the Project Management form as shown in the question. Apply internal CSS to change the heading font size to 6pt and its color to red, and change the background color to yellow.
+#__Program__
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>Project Management</title>
+
+<style>
+form {
+    background-color: aqua;
+    width: 350px;
+    padding: 15px;
+}
+
+h3 {
+    color: black;
+    text-align: center;
+    text-decoration: underline;
+}
+
+input, select, textarea {
+    margin: 5px;
+}
+</style>
+</head>
+
+<body>
+
+<form>
+
+<h3>Project Management</h3>
+
+Project Name:
+<input type="text"><br><br>
+
+Assigned To:
+<select>
+<option>Leena</option>
+<option>Riya</option>
+</select><br><br>
+
+Start Date:
+<input type="date"><br><br>
+
+End Date:
+<input type="date"><br><br>
+
+Priority:
+<input type="radio" name="p">High
+<input type="radio" name="p">Average
+<input type="radio" name="p">Low
+<br><br>
+
+Description:
+<textarea></textarea><br><br>
+
+<input type="submit" value="Submit">
+<input type="reset" value="Clear">
+
+</form>
+
+</body>
+</html>
+
+#q2=========================================================================
+#Slip 1 – Question 2: Property Database
+Q1. Create Database
+
+use PropertyDB
+
+Q2. Create Collections
+
+db.createCollection("owners")
+db.createCollection("properties")
+
+Q3. Insert at least 5 documents in each collectio
+
+Owners Collection:
+db.owners.insertMany([
+{ownerId:1,name:"Mr.Patil",city:"Pune"},
+{ownerId:2,name:"Mr.Shinde",city:"Nashik"},
+{ownerId:3,name:"Mr.Jadhav",city:"Mumbai"},
+{ownerId:4,name:"Mr.Kadam",city:"Pune"},
+{ownerId:5,name:"Mr.Pawar",city:"Nashik"}
+])
+
+Properties Collection:
+
+db.properties.insertMany([
+{propertyId:101,ownerId:1,area:"Nashik",rate:80000},
+{propertyId:102,ownerId:1,area:"Pune",rate:120000},
+{propertyId:103,ownerId:2,area:"Nashik",rate:90000},
+{propertyId:104,ownerId:3,area:"Mumbai",rate:150000},
+{propertyId:105,ownerId:4,area:"Pune",rate:70000},
+{propertyId:106,ownerId:5,area:"Nashik",rate:110000}
+])
+
+Q4. Answer the following Queries
+a) Display area-wise property details.
+
+db.properties.find().sort({area:1})
+
+b) Display property owned by 'Mr.Patil' having minimum rate.
+
+db.properties.aggregate([
+{$lookup:{
+from:"owners",
+localField:"ownerId",
+foreignField:"ownerId",
+as:"owner"
+}},
+{$unwind:"$owner"},
+{$match:{"owner.name":"Mr.Patil"}},
+{$sort:{rate:1}},
+{$limit:1}
+])
+
+c) Give the details of owner whose property is at "Nashik".
+
+db.properties.aggregate([
+{$match:{area:"Nashik"}},
+{$lookup:{
+from:"owners",
+localField:"ownerId",
+foreignField:"ownerId",
+as:"ownerDetails"
+}},
+{$unwind:"$ownerDetails"},
+{$project:{
+_id:0,
+name:"$ownerDetails.name",
+city:"$ownerDetails.city",
+area:1,
+rate:1
+}}
+])
+
+d) Display area of property whose rate is less than 100000.
+
+db.properties.find(
+{rate:{$lt:100000}},
+{_id:0,area:1}
+)
