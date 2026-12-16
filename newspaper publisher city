@@ -1,0 +1,51 @@
+// 1. Create Database
+use NewspaperDB
+
+// 2. Create Collections
+db.createCollection("Publisher")
+db.createCollection("City")
+db.createCollection("Newspaper")
+
+// 3. Insert Publisher Documents
+db.Publisher.insertMany([
+    {pid:1, name:"ABC", state:"Maharashtra"},
+    {pid:2, name:"XYZ", state:"Gujarat"},
+    {pid:3, name:"PQR", state:"Gujarat"},
+    {pid:4, name:"MNO", state:"Maharashtra"},
+    {pid:5, name:"DEF", state:"Gujarat"}
+])
+
+// 4. Insert City Documents
+db.City.insertMany([
+    {name:"NASHIK", state:"Maharashtra"},
+    {name:"PUNE", state:"Maharashtra"},
+    {name:"MUMBAI", state:"Maharashtra"},
+    {name:"SURAT", state:"Gujarat"},
+    {name:"AHMEDABAD", state:"Gujarat"}
+])
+
+// 5. Insert Newspaper Documents
+db.Newspaper.insertMany([
+    {name:"Lokmat", language:"Marathi", city:"NASHIK", state:"Maharashtra", sale:5000},
+    {name:"Sakal", language:"Marathi", city:"PUNE", state:"Maharashtra", sale:7000},
+    {name:"Times", language:"English", city:"MUMBAI", state:"Maharashtra", sale:9000},
+    {name:"Divya Bhaskar", language:"Gujarati", city:"SURAT", state:"Gujarat", sale:6000},
+    {name:"Pudhari", language:"Marathi", city:"NASHIK", state:"Maharashtra", sale:8000}
+])
+
+// 6. Display Newspapers of NASHIK City
+db.Newspaper.find({city:"NASHIK"})
+
+// 7. Display Marathi Newspapers
+db.Newspaper.find({language:"Marathi"})
+
+// 8. Count Publishers of Gujarat State
+db.Publisher.countDocuments({state:"Gujarat"})
+
+// 9. Cursor to Display Newspapers by Highest Sale in Maharashtra
+var c = db.Newspaper.find({state:"Maharashtra"}).sort({sale:-1})
+
+while(c.hasNext())
+{
+    printjson(c.next())
+}
