@@ -1,0 +1,73 @@
+// 1. Create Database
+use HospitalDB
+
+// 2. Create Collections
+db.createCollection("Hospital")
+db.createCollection("Doctor")
+db.createCollection("Review")
+
+// 3. Insert 10 Hospital Documents
+db.Hospital.insertMany([
+    {hid:1, name:"Apollo Hospital", city:"Nashik", specialization:["Pediatric","Gynaec"] , rating:4.5, doctors:["Dr. Deshmukh"]},
+    {hid:2, name:"Sahyadri Hospital", city:"Nashik", specialization:["Orthopedic","Cardiology"], rating:4.2, doctors:["Dr. Patil"]},
+    {hid:3, name:"Civil Hospital", city:"Pune", specialization:["Pediatric","General"], rating:3.8, doctors:["Dr. Deshmukh"]},
+    {hid:4, name:"Wockhardt Hospital", city:"Nashik", specialization:["Cardiology","Gynaec"], rating:4.6, doctors:["Dr. Sharma"]},
+    {hid:5, name:"Suyash Hospital", city:"Nashik", specialization:["Orthopedic"], rating:4.1, doctors:["Dr. Deshmukh"]},
+    {hid:6, name:"Six Sigma Hospital", city:"Mumbai", specialization:["Pediatric"], rating:3.5, doctors:["Dr. Patil"]},
+    {hid:7, name:"Vijan Hospital", city:"Nashik", specialization:["Gynaec","General"], rating:4.3, doctors:["Dr. Sharma"]},
+    {hid:8, name:"Lotus Hospital", city:"Pune", specialization:["Orthopedic"], rating:4.0, doctors:["Dr. Deshmukh"]},
+    {hid:9, name:"Life Care Hospital", city:"Nashik", specialization:["Cardiology"], rating:3.9, doctors:["Dr. Patil"]},
+    {hid:10, name:"Sai Hospital", city:"Mumbai", specialization:["Pediatric","Gynaec"], rating:4.7, doctors:["Dr. Sharma"]}
+])
+
+// 4. Insert 10 Doctor Documents
+db.Doctor.insertMany([
+    {did:1, name:"Dr. Deshmukh", specialization:"Orthopedic"},
+    {did:2, name:"Dr. Patil", specialization:"Pediatric"},
+    {did:3, name:"Dr. Sharma", specialization:"Gynaec"},
+    {did:4, name:"Dr. Joshi", specialization:"Cardiology"},
+    {did:5, name:"Dr. Kulkarni", specialization:"General"},
+    {did:6, name:"Dr. More", specialization:"Pediatric"},
+    {did:7, name:"Dr. Shah", specialization:"Orthopedic"},
+    {did:8, name:"Dr. Pawar", specialization:"Gynaec"},
+    {did:9, name:"Dr. Khan", specialization:"Cardiology"},
+    {did:10, name:"Dr. Jadhav", specialization:"General"}
+])
+
+// 5. Insert 10 Review Documents
+db.Review.insertMany([
+    {rid:1, person:"Rahul", hospital:"Apollo Hospital", rating:5},
+    {rid:2, person:"Amit", hospital:"Sahyadri Hospital", rating:4},
+    {rid:3, person:"Priya", hospital:"Civil Hospital", rating:3},
+    {rid:4, person:"Sneha", hospital:"Wockhardt Hospital", rating:5},
+    {rid:5, person:"Rohit", hospital:"Suyash Hospital", rating:4},
+    {rid:6, person:"Neha", hospital:"Six Sigma Hospital", rating:3},
+    {rid:7, person:"Kiran", hospital:"Vijan Hospital", rating:5},
+    {rid:8, person:"Pooja", hospital:"Lotus Hospital", rating:4},
+    {rid:9, person:"Raj", hospital:"Life Care Hospital", rating:3},
+    {rid:10, person:"Anita", hospital:"Sai Hospital", rating:5}
+])
+
+// 6. List Hospitals with Pediatric Specialization
+db.Hospital.find(
+    {specialization:"Pediatric"},
+    {name:1, _id:0}
+)
+
+// 7. List Hospitals Located in Nashik
+db.Hospital.find(
+    {city:"Nashik"},
+    {name:1, _id:0}
+)
+
+// 8. List Hospitals Where Dr. Deshmukh Visits
+db.Hospital.find(
+    {doctors:"Dr. Deshmukh"},
+    {name:1, _id:0}
+)
+
+// 9. List Hospitals Whose Rating >= 4
+db.Hospital.find(
+    {rating:{$gte:4}},
+    {name:1, _id:0}
+)
