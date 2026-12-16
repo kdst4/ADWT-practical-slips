@@ -1,0 +1,49 @@
+// 1. Create Database
+use EmployeeDB
+
+// 2. Create Collections
+db.createCollection("Employee")
+db.createCollection("Department")
+
+// 3. Insert Department Documents
+db.Department.insertMany([
+    {did:1, deptName:"Sales"},
+    {did:2, deptName:"IT"},
+    {did:3, deptName:"HR"},
+    {did:4, deptName:"Finance"},
+    {did:5, deptName:"Marketing"}
+])
+
+// 4. Insert Employee Documents
+db.Employee.insertMany([
+    {eid:1, name:"Rahul", salary:60000, deptName:"Sales"},
+    {eid:2, name:"Amit", salary:45000, deptName:"IT"},
+    {eid:3, name:"Priya", salary:75000, deptName:"HR"},
+    {eid:4, name:"Sneha", salary:55000, deptName:"Sales"},
+    {eid:5, name:"Rohit", salary:40000, deptName:"IT"},
+    {eid:6, name:"Neha", salary:65000, deptName:"Sales"}
+])
+
+// 5. Display Employee Having Highest Salary
+db.Employee.find().sort({salary:-1}).limit(1)
+
+// 6. Display Biggest Department (Maximum Employees)
+db.Employee.aggregate([
+    {$group:{_id:"$deptName", total:{$sum:1}}},
+    {$sort:{total:-1}},
+    {$limit:1}
+])
+
+// 7. Cursor to Display Department-wise Employee Information
+var c = db.Employee.find().sort({deptName:1})
+
+while(c.hasNext())
+{
+    printjson(c.next())
+}
+
+// 8. Display Sales Employees Having Salary > 50000
+db.Employee.find({
+    deptName:"Sales",
+    salary:{$gt:50000}
+})
