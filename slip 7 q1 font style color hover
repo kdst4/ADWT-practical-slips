@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>3D Text Effect</title>
+
+    <style>
+        body {
+            background-color: black;
+            text-align: center;
+            margin-top: 150px;
+        }
+
+        h1 {
+            font-size: 60px;
+            font-family: Arial;
+            color: gold;
+            transition: 0.5s;
+        }
+
+        h1:hover {
+            text-shadow: 1px 1px 0 red,
+                         2px 2px 0 red,
+                         3px 3px 0 red,
+                         4px 4px 0 red,
+                         5px 5px 0 red;
+            transform: scale(1.1);
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>WELCOME</h1>
+
+</body>
+</html>
