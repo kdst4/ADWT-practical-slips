@@ -1,0 +1,138 @@
+#Q1
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Registration Form</title>
+</head>
+<body>
+
+<h2>College Admission Registration Form</h2>
+
+<form>
+    First Name:
+    <input type="text" name="fname" required><br><br>
+
+    Last Name:
+    <input type="text" name="lname"><br><br>
+
+    Search Course:
+    <input type="search" name="course"><br><br>
+
+    Email:
+    <input type="email" name="email" required><br><br>
+
+    Mobile Number:
+    <input type="tel" name="mobile"><br><br>
+
+    Date of Birth:
+    <input type="date" name="dob"><br><br>
+
+    Gender:
+    <input type="radio" name="gender" value="Male"> Male
+    <input type="radio" name="gender" value="Female"> Female<br><br>
+
+    Address:
+    <textarea name="address"></textarea><br><br>
+
+    Select Course:
+    <select name="course">
+        <option>B.Sc. CS</option>
+        <option>M.Sc. CS</option>
+        <option>BCA</option>
+        <option>MCA</option>
+    </select><br><br>
+
+    Upload Photo:
+    <input type="file" name="photo"><br><br>
+
+    <input type="submit" value="Register">
+    <input type="reset" value="Clear">
+
+</form>
+
+</body>
+</html>
+
+#q2----------------------------------------------------------------
+// 1. Create Database
+use LoanDB
+
+// 2. Create Collections
+db.createCollection("Customer")
+db.createCollection("Loan")
+
+// 3. Insert 10 Customer Documents
+db.Customer.insertMany([
+    {cid:1, name:"Mr. Patil", address:"Nashik"},
+    {cid:2, name:"Deepak", address:"Pune"},
+    {cid:3, name:"Dinesh", address:"Mumbai"},
+    {cid:4, name:"Rahul", address:"Pimpri"},
+    {cid:5, name:"Amit", address:"Nashik"},
+    {cid:6, name:"David", address:"Pune"},
+    {cid:7, name:"Suresh", address:"Mumbai"},
+    {cid:8, name:"Kiran", address:"Pimpri"},
+    {cid:9, name:"Rohit", address:"Nashik"},
+    {cid:10, name:"Dilip", address:"Pune"}
+])
+
+// 4. Insert 10 Loan Documents
+db.Loan.insertMany([
+    {lid:101, cid:1, city:"Pimpri", loan_type:"Home", loan_amt:150000},
+    {lid:102, cid:2, city:"Pune", loan_type:"Car", loan_amt:80000},
+    {lid:103, cid:3, city:"Mumbai", loan_type:"Personal", loan_amt:200000},
+    {lid:104, cid:4, city:"Pimpri", loan_type:"Home", loan_amt:120000},
+    {lid:105, cid:5, city:"Nashik", loan_type:"Education", loan_amt:50000},
+    {lid:106, cid:6, city:"Pune", loan_type:"Car", loan_amt:90000},
+    {lid:107, cid:7, city:"Mumbai", loan_type:"Home", loan_amt:300000},
+    {lid:108, cid:8, city:"Pimpri", loan_type:"Personal", loan_amt:70000},
+    {lid:109, cid:9, city:"Nashik", loan_type:"Home", loan_amt:180000},
+    {lid:110, cid:10, city:"Pune", loan_type:"Education", loan_amt:60000}
+])
+
+// a. Customers Whose Name Starts With D
+db.Customer.find({name:/^D/})
+
+// b. Customer Names in Descending Order Who Took Loan from Pimpri
+db.Loan.aggregate([
+    {$match:{city:"Pimpri"}},
+    {$lookup:{
+        from:"Customer",
+        localField:"cid",
+        foreignField:"cid",
+        as:"CustomerDetails"
+    }},
+    {$unwind:"$CustomerDetails"},
+    {$sort:{"CustomerDetails.name":-1}},
+    {$project:{_id:0, name:"$CustomerDetails.name"}}
+])
+
+// c. Customer Details Having Maximum Loan Amount
+db.Loan.aggregate([
+    {$sort:{loan_amt:-1}},
+    {$limit:1},
+    {$lookup:{
+        from:"Customer",
+        localField:"cid",
+        foreignField:"cid",
+        as:"CustomerDetails"
+    }}
+])
+
+// d. Update Address of Mr. Patil Having Loan Amount > 100000
+db.Loan.aggregate([
+    {$match:{loan_amt:{$gt:100000}}},
+    {$lookup:{
+        from:"Customer",
+        localField:"cid",
+        foreignField:"cid",
+        as:"CustomerDetails"
+    }},
+    {$unwind:"$CustomerDetails"},
+    {$match:{"CustomerDetails.name":"Mr. Patil"}},
+    {$project:{cid:1}}
+]).forEach(function(doc) {
+    db.Customer.updateOne(
+        {cid:doc.cid},
+        {$set:{address:"Mumbai"}}
+    )
+})
