@@ -1,0 +1,256 @@
+#Q1 
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Website</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            margin: 0;
+        }
+
+        header {
+            background-color: navy;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+
+        nav {
+            background-color: black;
+            padding: 15px;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin: 20px;
+        }
+
+        section {
+            padding: 20px;
+            width: 70%;
+            float: left;
+        }
+
+        aside {
+            background-color: lightgray;
+            padding: 20px;
+            width: 22%;
+            float: right;
+        }
+
+        footer {
+            background-color: navy;
+            color: white;
+            text-align: center;
+            padding: 15px;
+            clear: both;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>Welcome to My Website</h1>
+        <p>Information and Learning Portal</p>
+    </header>
+
+    <nav>
+        <a href="#">Home</a>
+        <a href="#">About</a>
+        <a href="#">Services</a>
+        <a href="#">Contact</a>
+    </nav>
+
+    <section>
+        <h2>About Us</h2>
+        <p>Welcome to our website. We provide useful information
+        about education, technology and programming.</p>
+
+        <h2>Our Services</h2>
+        <p>We provide online learning, tutorials and study materials.</p>
+    </section>
+
+    <aside>
+        <h3>Latest News</h3>
+        <p>New courses available.</p>
+        <p>Upcoming programming events.</p>
+        <p>Latest technology updates.</p>
+    </aside>
+
+    <footer>
+        <p>Copyright &copy; 2026 My Website</p>
+        <p>All Rights Reserved.</p>
+    </footer>
+
+</body>
+</html>
+
+#Q2======================================================================
+// Create Database
+use StudentDB
+
+// Create Collections
+db.createCollection("Students")
+db.createCollection("Competitions")
+
+// Insert 10 Students
+db.Students.insertMany([
+    { studentId: 1, name: "Amit", class: "FY" },
+    { studentId: 2, name: "Rahul", class: "SY" },
+    { studentId: 3, name: "Priya", class: "FY" },
+    { studentId: 4, name: "Sneha", class: "TY" },
+    { studentId: 5, name: "Pooja", class: "FY" },
+    { studentId: 6, name: "Rohit", class: "SY" },
+    { studentId: 7, name: "Neha", class: "TY" },
+    { studentId: 8, name: "Karan", class: "FY" },
+    { studentId: 9, name: "Sahil", class: "SY" },
+    { studentId: 10, name: "Anjali", class: "TY" }
+])
+
+// Insert 10 Competitions
+db.Competitions.insertMany([
+    {
+        competitionId: 1,
+        competitionName: "Programming",
+        studentIds: [1, 2, 3, 4],
+        winners: ["Amit", "Rahul", "Priya"]
+    },
+    {
+        competitionId: 2,
+        competitionName: "E-Rangoli",
+        studentIds: [1, 3, 5, 8],
+        winners: ["Priya", "Pooja", "Amit"]
+    },
+    {
+        competitionId: 3,
+        competitionName: "Quiz",
+        studentIds: [2, 4, 6, 7],
+        winners: ["Rahul", "Sneha", "Rohit"]
+    },
+    {
+        competitionId: 4,
+        competitionName: "Dance",
+        studentIds: [3, 5, 7, 9],
+        winners: ["Neha", "Pooja", "Priya"]
+    },
+    {
+        competitionId: 5,
+        competitionName: "Singing",
+        studentIds: [1, 4, 6, 10],
+        winners: ["Anjali", "Amit", "Sneha"]
+    },
+    {
+        competitionId: 6,
+        competitionName: "Drawing",
+        studentIds: [2, 5, 8, 10],
+        winners: ["Pooja", "Karan", "Rahul"]
+    },
+    {
+        competitionId: 7,
+        competitionName: "Sports",
+        studentIds: [3, 6, 7, 9],
+        winners: ["Rohit", "Neha", "Sahil"]
+    },
+    {
+        competitionId: 8,
+        competitionName: "Debate",
+        studentIds: [1, 5, 7, 8],
+        winners: ["Amit", "Neha", "Pooja"]
+    },
+    {
+        competitionId: 9,
+        competitionName: "Photography",
+        studentIds: [2, 4, 8, 9],
+        winners: ["Sahil", "Karan", "Rahul"]
+    },
+    {
+        competitionId: 10,
+        competitionName: "Poster Making",
+        studentIds: [3, 5, 6, 10],
+        winners: ["Priya", "Pooja", "Anjali"]
+    }
+])
+
+// a) Average Number of Students Participating in Each Competition
+
+db.Competitions.aggregate([
+    {
+        $project: {
+            totalStudents: { $size: "$studentIds" }
+        }
+    },
+    {
+        $group: {
+            _id: null,
+            averageStudents: { $avg: "$totalStudents" }
+        }
+    }
+])
+
+// b) Find Number of Students for Programming Competition
+
+db.Competitions.aggregate([
+    {
+        $match: {
+            competitionName: "Programming"
+        }
+    },
+    {
+        $project: {
+            _id: 0,
+            competitionName: 1,
+            totalStudents: { $size: "$studentIds" }
+        }
+    }
+])
+
+// c) Display First Three Winners of Each Competition
+
+db.Competitions.find(
+    {},
+    {
+        _id: 0,
+        competitionName: 1,
+        winners: { $slice: 3 }
+    }
+)
+
+// d) Display FY Students Participated in E-Rangoli Competition
+
+db.Competitions.aggregate([
+    {
+        $match: {
+            competitionName: "E-Rangoli"
+        }
+    },
+    {
+        $unwind: "$studentIds"
+    },
+    {
+        $lookup: {
+            from: "Students",
+            localField: "studentIds",
+            foreignField: "studentId",
+            as: "studentDetails"
+        }
+    },
+    {
+        $unwind: "$studentDetails"
+    },
+    {
+        $match: {
+            "studentDetails.class": "FY"
+        }
+    },
+    {
+        $project: {
+            _id: 0,
+            name: "$studentDetails.name",
+            class: "$studentDetails.class"
+        }
+    }
+])
