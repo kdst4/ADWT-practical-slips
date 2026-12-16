@@ -1,0 +1,68 @@
+// 1. Create Database
+use BankDB
+
+// 2. Create Collections
+db.createCollection("Customer")
+db.createCollection("Account")
+db.createCollection("Transaction")
+
+// 3. Insert 5 Customer Documents
+db.Customer.insertMany([
+    {cid:1, fname:"Sahil", lname:"Patil"},
+    {cid:2, fname:"Rahul", lname:"Sharma"},
+    {cid:3, fname:"Sneha", lname:"Joshi"},
+    {cid:4, fname:"Amit", lname:"Kadam"},
+    {cid:5, fname:"Sachin", lname:"More"}
+])
+
+// 4. Insert 5 Account Documents
+db.Account.insertMany([
+    {aid:101, cid:1, acctype:"Saving", branch:"Nashik", openDate:ISODate("2020-01-01")},
+    {aid:102, cid:2, acctype:"Current", branch:"Pune", openDate:ISODate("2021-05-10")},
+    {aid:103, cid:3, acctype:"Saving", branch:"Nashik", openDate:ISODate("2020-01-01")},
+    {aid:104, cid:4, acctype:"Loan", branch:"Mumbai", openDate:ISODate("2022-03-15")},
+    {aid:105, cid:5, acctype:"Loan", branch:"Nashik", openDate:ISODate("2023-06-20")}
+])
+
+// 5. Insert 5 Transaction Documents
+db.Transaction.insertMany([
+    {tid:1, cid:1, amount:5000, type:"Deposit"},
+    {tid:2, cid:2, amount:2000, type:"Withdraw"},
+    {tid:3, cid:3, amount:3000, type:"Deposit"},
+    {tid:4, cid:4, amount:10000, type:"Loan"},
+    {tid:5, cid:5, amount:4000, type:"Deposit"}
+])
+
+// a. Customers Whose First Name Starts With S
+db.Customer.find({fname:/^S/})
+
+// b. Customers Who Opened Account on 1/1/2020 in Nashik Branch
+db.Account.aggregate([
+    {$match:{
+        openDate:ISODate("2020-01-01"),
+        branch:"Nashik"
+    }},
+    {$lookup:{
+        from:"Customer",
+        localField:"cid",
+        foreignField:"cid",
+        as:"CustomerDetails"
+    }}
+])
+
+// c. Display Customers Having Saving Account
+db.Account.aggregate([
+    {$match:{acctype:"Saving"}},
+    {$lookup:{
+        from:"Customer",
+        localField:"cid",
+        foreignField:"cid",
+        as:"CustomerDetails"
+    }}
+])
+
+// d. Count Loan Account Holders of Nashik Branch
+db.Account.countDocuments({
+    acctype:"Loan",
+    branch:"Nashik"
+})
