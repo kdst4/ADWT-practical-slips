@@ -1,0 +1,128 @@
+#Slip 5 – Question 1 (HTML)
+#Question: Write an HTML code which generates the following output. Apply border and border-radius tags.Program
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>List of Persons</title>
+
+<style>
+table {
+    width: 80%;
+    border: 2px solid black;
+    border-radius: 10px;
+    border-spacing: 0;
+}
+
+th, td {
+    border: 1px solid black;
+    padding: 10px;
+    border-radius: 5px;
+    text-align: center;
+}
+
+h2 {
+    text-align: center;
+}
+</style>
+</head>
+
+<body>
+
+<h2>List of Persons</h2>
+
+<table>
+<tr>
+<th>Srno</th>
+<th>Person Name</th>
+<th>Age</th>
+<th>Country</th>
+</tr>
+
+<tr>
+<td>1</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+
+<tr>
+<td>2</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+
+<tr>
+<td>3</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+
+</table>
+
+</body>
+</html>
+
+#q2 Slip 5 ============================================================================================================
+Q.2) Model the following database. Many employees working on one project. A company has various ongoing projects.
+Step 1: Create Database
+use CompanyDB
+
+Step 2: Create Collections
+db.createCollection("projects")
+db.createCollection("employees")
+
+Step 3: Insert 5 Documents in Projects Collection
+db.projects.insertMany([
+{projectId:1, project_name:"Website", project_type:"Web", duration:5},
+{projectId:2, project_name:"Mobile App", project_type:"App", duration:4},
+{projectId:3, project_name:"Banking", project_type:"Web", duration:2},
+{projectId:4, project_name:"E-Commerce", project_type:"Web", duration:6},
+{projectId:5, project_name:"Hospital", project_type:"App", duration:3}
+])
+
+Step 4: Insert 5 Documents in Employees Collection
+
+db.employees.insertMany([
+{empId:101, name:"Mr.Patil", projectId:1},
+{empId:102, name:"Mr.Shinde", projectId:1},
+{empId:103, name:"Mr.Jadhav", projectId:2},
+{empId:104, name:"Mr.Patil", projectId:3},
+{empId:105, name:"Mr.Kadam", projectId:4}
+])
+Step 5: Answer the Following Queries
+a) List all names of projects where Project_type = "Web".
+
+db.projects.find(
+{project_type:"Web"},
+{_id:0, project_name:1}
+)
+
+b) List all the projects with duration greater than 3 months.
+
+db.projects.find(
+{duration:{$gt:3}}
+)
+
+c) Count number of employees working on Website project.
+
+db.employees.countDocuments({projectId:1})
+
+d) List the names of projects on which Mr. Patil is working.
+
+db.employees.aggregate([
+{$match:{name:"Mr.Patil"}},
+{$lookup:{
+from:"projects",
+localField:"projectId",
+foreignField:"projectId",
+as:"projectDetails"
+}},
+{$unwind:"$projectDetails"},
+{$project:{
+_id:0,
+project_name:"$projectDetails.project_name"
+}}
+])
