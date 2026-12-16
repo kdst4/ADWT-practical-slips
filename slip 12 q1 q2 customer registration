@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Customer Registration Form</title>
+</head>
+<body bgcolor="lightblue">
+
+    <center>
+        <h1>ABC Departmental Store</h1>
+        <h2>Customer Registration Form</h2>
+
+        <form>
+            <table cellpadding="10">
+
+                <tr>
+                    <td>Name:</td>
+                    <td>
+                        <input type="text" name="name" placeholder="Enter Name">
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>Contact No:</td>
+                    <td>
+                        <input type="text" name="contact" placeholder="Enter Contact Number">
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>Gender:</td>
+                    <td>
+                        <input type="radio" name="gender" value="Male"> Male
+                        <input type="radio" name="gender" value="Female"> Female
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>Preferred Days:</td>
+                    <td>
+                        <input type="checkbox" name="day" value="Monday"> Monday
+                        <input type="checkbox" name="day" value="Tuesday"> Tuesday
+                        <input type="checkbox" name="day" value="Wednesday"> Wednesday
+                        <input type="checkbox" name="day" value="Sunday"> Sunday
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>Favorite Item:</td>
+                    <td>
+                        <select name="item">
+                            <option>Select Item</option>
+                            <option>Clothes</option>
+                            <option>Grocery</option>
+                            <option>Electronics</option>
+                            <option>Footwear</option>
+                            <option>Cosmetics</option>
+                        </select>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>Suggestions:</td>
+                    <td>
+                        <textarea name="suggestions" rows="4" cols="25"
+                        placeholder="Enter your suggestions"></textarea>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td colspan="2" align="center">
+                        <input type="submit" value="Submit">
+                        <input type="reset" value="Reset">
+                    </td>
+                </tr>
+
+            </table>
+        </form>
+    </center>
+
+</body>
+</html>
+
+
+
+
+#q2====================================================
+
+// Create Database
+use MovieDB
+
+// Create Collections
+db.createCollection("Actors")
+db.createCollection("Producers")
+db.createCollection("Movies")
+
+// Insert Actors
+db.Actors.insertMany([
+    { actorId: 1, name: "Akshay", age: 55 },
+    { actorId: 2, name: "Paresh", age: 65 },
+    { actorId: 3, name: "Suniel", age: 60 },
+    { actorId: 4, name: "Katrina", age: 40 },
+    { actorId: 5, name: "John", age: 50 }
+])
+
+// Insert Producers
+db.Producers.insertMany([
+    { producerId: 1, name: "Firoz Nadiadwala", city: "Mumbai" },
+    { producerId: 2, name: "Sajid Nadiadwala", city: "Mumbai" },
+    { producerId: 3, name: "Rohit Shetty", city: "Mumbai" },
+    { producerId: 4, name: "Karan Johar", city: "Mumbai" },
+    { producerId: 5, name: "Ashvini Yardi", city: "Pune" }
+])
+
+// Insert Movies
+db.Movies.insertMany([
+    {
+        movieId: 1,
+        name: "Hera Pheri",
+        year: 2000,
+        budget: 7,
+        producerIds: [1],
+        actors: [
+            { actorId: 1, role: "Raju" },
+            { actorId: 2, role: "Baburao" },
+            { actorId: 3, role: "Shyam" }
+        ]
+    },
+    {
+        movieId: 2,
+        name: "Welcome",
+        year: 2007,
+        budget: 32,
+        producerIds: [1],
+        actors: [
+            { actorId: 1, role: "Rajiv" },
+            { actorId: 4, role: "Sanjana" }
+        ]
+    },
+    {
+        movieId: 3,
+        name: "Housefull",
+        year: 2010,
+        budget: 30,
+        producerIds: [2],
+        actors: [
+            { actorId: 1, role: "Arush" },
+            { actorId: 2, role: "Babu" }
+        ]
+    },
+    {
+        movieId: 4,
+        name: "Sooryavanshi",
+        year: 2021,
+        budget: 160,
+        producerIds: [3, 4],
+        actors: [
+            { actorId: 1, role: "Veer" },
+            { actorId: 3, role: "Inspector" },
+            { actorId: 5, role: "John" }
+        ]
+    },
+    {
+        movieId: 5,
+        name: "Bade Miyan Chote Miyan",
+        year: 2024,
+        budget: 350,
+        producerIds: [3, 4, 5],
+        actors: [
+            { actorId: 4, role: "Captain" },
+            { actorId: 5, role: "Freddy" }
+        ]
+    }
+])
+
+// Query A: Movie with Highest Budget
+db.Movies.aggregate([
+    { $sort: { budget: -1 } },
+    { $limit: 1 },
+    { $project: { _id: 0, name: 1, budget: 1 } }
+])
+
+// Query B: Producers who produced more than one movie in a year
+db.Movies.aggregate([
+    { $unwind: "$producerIds" },
+    {
+        $group: {
+            _id: {
+                producerId: "$producerIds",
+                year: "$year"
+            },
+            totalMovies: { $sum: 1 }
+        }
+    },
+    { $match: { totalMovies: { $gt: 1 } } },
+    {
+        $lookup: {
+            from: "Producers",
+            localField: "_id.producerId",
+            foreignField: "producerId",
+            as: "ProducerDetails"
+        }
+    }
+])
+
+// Query C: Actors who acted in movies with Akshay
+db.Movies.aggregate([
+    { $match: { "actors.actorId": 1 } },
+    { $unwind: "$actors" },
+    { $match: { "actors.actorId": { $ne: 1 } } },
+    { $group: { _id: "$actors.actorId" } },
+    {
+        $lookup: {
+            from: "Actors",
+            localField: "_id",
+            foreignField: "actorId",
+            as: "ActorDetails"
+        }
+    },
+    { $unwind: "$ActorDetails" },
+    {
+        $project: {
+            _id: 0,
+            name: "$ActorDetails.name"
+        }
+    }
+])
+
+// Query D: Movies produced by more than one producer
+db.Movies.find(
+    { "producerIds.1": { $exists: true } },
+    { _id: 0, name: 1 }
+)
