@@ -1,0 +1,82 @@
+// 1. CREATE BRAND NODES
+CREATE (:Brand {name:'Dr. Reddy'}),
+       (:Brand {name:'Cipla'}),
+       (:Brand {name:'SunPharma'});
+
+// 2. CREATE MEDICINE NODES
+CREATE (:Medicine {name:'Paracetamol'}),
+       (:Medicine {name:'Azithromycin'}),
+       (:Medicine {name:'Cetirizine'});
+
+// 3. CREATE PRODUCT NODES
+CREATE (:Product {type:'Tablet'}),
+       (:Product {type:'Syrup'}),
+       (:Product {type:'Powder'});
+
+// 4. CREATE STATE NODES
+CREATE (:State {name:'Rajasthan'}),
+       (:State {name:'Gujarat'}),
+       (:State {name:'Maharashtra'});
+
+// 5. MANUFACTURES RELATIONSHIPS
+MATCH (b:Brand {name:'Dr. Reddy'}), (m:Medicine {name:'Paracetamol'})
+CREATE (b)-[:MANUFACTURES]->(m);
+
+MATCH (b:Brand {name:'Cipla'}), (m:Medicine {name:'Azithromycin'})
+CREATE (b)-[:MANUFACTURES]->(m);
+
+MATCH (b:Brand {name:'SunPharma'}), (m:Medicine {name:'Cetirizine'})
+CREATE (b)-[:MANUFACTURES]->(m);
+
+// 6. PRODUCES RELATIONSHIPS
+MATCH (m:Medicine {name:'Paracetamol'}), (p:Product {type:'Tablet'})
+CREATE (m)-[:PRODUCES]->(p);
+
+MATCH (m:Medicine {name:'Azithromycin'}), (p:Product {type:'Syrup'})
+CREATE (m)-[:PRODUCES]->(p);
+
+MATCH (m:Medicine {name:'Cetirizine'}), (p:Product {type:'Powder'})
+CREATE (m)-[:PRODUCES]->(p);
+
+// 7. MEDICINE USE IN STATES
+MATCH (m:Medicine {name:'Paracetamol'}), (s:State {name:'Rajasthan'})
+CREATE (m)-[:USED_IN {percentage:95}]->(s);
+
+MATCH (m:Medicine {name:'Azithromycin'}), (s:State {name:'Rajasthan'})
+CREATE (m)-[:USED_IN {percentage:70}]->(s);
+
+MATCH (m:Medicine {name:'Cetirizine'}), (s:State {name:'Rajasthan'})
+CREATE (m)-[:USED_IN {percentage:40}]->(s);
+
+MATCH (m:Medicine {name:'Paracetamol'}), (s:State {name:'Gujarat'})
+CREATE (m)-[:USED_IN {percentage:92}]->(s);
+
+MATCH (m:Medicine {name:'Azithromycin'}), (s:State {name:'Gujarat'})
+CREATE (m)-[:USED_IN {percentage:85}]->(s);
+
+MATCH (m:Medicine {name:'Cetirizine'}), (s:State {name:'Maharashtra'})
+CREATE (m)-[:USED_IN {percentage:45}]->(s);
+
+// 8. VISUALIZE GRAPH
+MATCH (n)-[r]->(m)
+RETURN n,r,m;
+
+// 9. QUERY A: LIST DIFFERENT MEDICINES
+MATCH (m:Medicine)
+RETURN m.name;
+
+// 10. QUERY B: HIGHLY USED MEDICINES IN RAJASTHAN
+MATCH (m:Medicine)-[r:USED_IN]->(s:State {name:'Rajasthan'})
+WHERE r.percentage >= 90
+RETURN m.name, r.percentage;
+
+// 11. QUERY C: HIGHLY USED TABLETS IN GUJARAT
+MATCH (m:Medicine)-[:PRODUCES]->(p:Product {type:'Tablet'}),
+      (m)-[r:USED_IN]->(s:State {name:'Gujarat'})
+WHERE r.percentage >= 90
+RETURN m.name, r.percentage;
+
+// 12. QUERY D: MEDICINES MANUFACTURING POWDER
+MATCH (b:Brand)-[:MANUFACTURES]->(m:Medicine)
+      -[:PRODUCES]->(p:Product {type:'Powder'})
+RETURN m.name, b.name;
