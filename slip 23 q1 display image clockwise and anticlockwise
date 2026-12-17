@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Image Tiles and Rotation</title>
+
+    <style>
+        body {
+            text-align: center;
+            background: lightblue;
+            font-family: Arial;
+        }
+
+        h2 {
+            color: darkblue;
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: repeat(3, 100px);
+            gap: 10px;
+            justify-content: center;
+            margin: 30px;
+        }
+
+        img {
+            width: 100px;
+            height: 100px;
+            object-fit: cover;
+            border: 2px solid black;
+            transition: transform 0.5s;
+        }
+
+        button {
+            padding: 10px;
+            margin: 10px;
+            background: blue;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h2>Image Tiles and Rotation</h2>
+
+    <div class="container" id="tiles">
+        <img src="https://picsum.photos/id/101/200">
+        <img src="https://picsum.photos/id/102/200">
+        <img src="https://picsum.photos/id/103/200">
+        <img src="https://picsum.photos/id/104/200">
+        <img src="https://picsum.photos/id/105/200">
+        <img src="https://picsum.photos/id/106/200">
+    </div>
+
+    <button onclick="rotate(90)">Clockwise</button>
+
+    <button onclick="rotate(-90)">Anticlockwise</button>
+
+    <script>
+        var angle = 0;
+
+        function rotate(value) {
+            angle = angle + value;
+
+            var images = document.querySelectorAll("img");
+
+            images.forEach(function(img) {
+                img.style.transform = "rotate(" + angle + "deg)";
+            });
+        }
+    </script>
+
+</body>
+</html>
