@@ -1,0 +1,99 @@
+// 1. CREATE CAR NODES
+CREATE (:Car {model:'Honda City', company:'Honda', price:1200000}),
+       (:Car {model:'Creta', company:'Hyundai', price:1500000}),
+       (:Car {model:'Swift', company:'Maruti', price:700000}),
+       (:Car {model:'Ertiga', company:'Maruti', price:1100000}),
+       (:Car {model:'Skoda', company:'Skoda', price:1400000});
+
+// 2. CREATE SECTION NODES
+CREATE (:Section {name:'Honda Section'}),
+       (:Section {name:'Creta Section'}),
+       (:Section {name:'Swift Section'}),
+       (:Section {name:'Ertiga Section'}),
+       (:Section {name:'Skoda Section'});
+
+// 3. CREATE STAFF NODES
+CREATE (:Staff {name:'Mr. Narayan'}),
+       (:Staff {name:'Mr. Raj'}),
+       (:Staff {name:'Mr. Amit'});
+
+// 4. CREATE CUSTOMER NODES
+CREATE (:Customer {name:'Rahul', city:'Nashik'}),
+       (:Customer {name:'Amit', city:'Pune'}),
+       (:Customer {name:'Priya', city:'Mumbai'}),
+       (:Customer {name:'Sneha', city:'Nashik'});
+
+// 5. CAR AVAILABLE IN SECTIONS
+MATCH (c:Car {model:'Honda City'}), (s:Section {name:'Honda Section'})
+CREATE (c)-[:AVAILABLE_IN]->(s);
+
+MATCH (c:Car {model:'Creta'}), (s:Section {name:'Creta Section'})
+CREATE (c)-[:AVAILABLE_IN]->(s);
+
+MATCH (c:Car {model:'Swift'}), (s:Section {name:'Swift Section'})
+CREATE (c)-[:AVAILABLE_IN]->(s);
+
+MATCH (c:Car {model:'Ertiga'}), (s:Section {name:'Ertiga Section'})
+CREATE (c)-[:AVAILABLE_IN]->(s);
+
+MATCH (c:Car {model:'Skoda'}), (s:Section {name:'Skoda Section'})
+CREATE (c)-[:AVAILABLE_IN]->(s);
+
+// 6. STAFF HANDLES SECTIONS
+MATCH (st:Staff {name:'Mr. Narayan'}), (s:Section {name:'Honda Section'})
+CREATE (st)-[:HANDLES]->(s);
+
+MATCH (st:Staff {name:'Mr. Narayan'}), (s:Section {name:'Creta Section'})
+CREATE (st)-[:HANDLES]->(s);
+
+MATCH (st:Staff {name:'Mr. Raj'}), (s:Section {name:'Swift Section'})
+CREATE (st)-[:HANDLES]->(s);
+
+MATCH (st:Staff {name:'Mr. Amit'}), (s:Section {name:'Ertiga Section'})
+CREATE (st)-[:HANDLES]->(s);
+
+MATCH (st:Staff {name:'Mr. Amit'}), (s:Section {name:'Skoda Section'})
+CREATE (st)-[:HANDLES]->(s);
+
+// 7. CUSTOMER ENQUIRIES
+MATCH (cu:Customer {name:'Rahul'}), (c:Car {model:'Honda City'})
+CREATE (cu)-[:ENQUIRES]->(c);
+
+MATCH (cu:Customer {name:'Amit'}), (c:Car {model:'Creta'})
+CREATE (cu)-[:ENQUIRES]->(c);
+
+MATCH (cu:Customer {name:'Priya'}), (c:Car {model:'Swift'})
+CREATE (cu)-[:ENQUIRES]->(c);
+
+MATCH (cu:Customer {name:'Sneha'}), (c:Car {model:'Ertiga'})
+CREATE (cu)-[:ENQUIRES]->(c);
+
+// 8. CUSTOMER PURCHASES
+MATCH (cu:Customer {name:'Rahul'}), (c:Car {model:'Honda City'})
+CREATE (cu)-[:PURCHASES {date:'15/12/2026', price:1200000}]->(c);
+
+MATCH (cu:Customer {name:'Priya'}), (c:Car {model:'Swift'})
+CREATE (cu)-[:PURCHASES {date:'16/12/2026', price:700000}]->(c);
+
+// 9. VISUALIZE GRAPH
+MATCH (n)-[r]->(m)
+RETURN n,r,m;
+
+// 10. QUERY A: LIST TYPES OF CARS
+MATCH (c:Car)
+RETURN c.model;
+
+// 11. QUERY B: SECTIONS HANDLED BY MR. NARAYAN
+MATCH (s:Staff {name:'Mr. Narayan'})-[:HANDLES]->(sec:Section)
+RETURN sec.name;
+
+// 12. QUERY C: CUSTOMERS WHO ONLY ENQUIRED
+MATCH (cu:Customer)-[:ENQUIRES]->(c:Car)
+WHERE NOT (cu)-[:PURCHASES]->(:Car)
+RETURN DISTINCT cu.name;
+
+// 13. QUERY D: HIGHLY SOLD CAR MODEL
+MATCH (cu:Customer)-[:PURCHASES]->(c:Car)
+RETURN c.model, COUNT(*) AS totalSales
+ORDER BY totalSales DESC
+LIMIT 1;
