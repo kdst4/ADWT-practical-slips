@@ -1,0 +1,110 @@
+// Create Author Nodes
+CREATE
+(a1:Author {id:1,name:'Chetan Bhagat'}),
+(a2:Author {id:2,name:'Stan Lee'}),
+(a3:Author {id:3,name:'R.K. Narayan'}),
+(a4:Author {id:4,name:'Amar Chitra'}),
+(a5:Author {id:5,name:'J.K. Rowling'});
+
+// Create Book Nodes
+CREATE
+(b1:Book {id:101,name:'Five Point Someone',type:'Novel'}),
+(b2:Book {id:102,name:'Spider Man',type:'Comics'}),
+(b3:Book {id:103,name:'Malgudi Days',type:'Story'}),
+(b4:Book {id:104,name:'Akbar Birbal',type:'Comics'}),
+(b5:Book {id:105,name:'Harry Potter',type:'Fantasy'});
+
+// Create Publisher Nodes
+CREATE
+(p1:Publisher {id:1,name:'Sage'}),
+(p2:Publisher {id:2,name:'Navneet'}),
+(p3:Publisher {id:3,name:'National Publisher'}),
+(p4:Publisher {id:4,name:'Oxford'}),
+(p5:Publisher {id:5,name:'Pearson'});
+
+// Create Reader Nodes
+CREATE
+(r1:Reader {id:1,name:'Rahul'}),
+(r2:Reader {id:2,name:'Amit'}),
+(r3:Reader {id:3,name:'Priya'}),
+(r4:Reader {id:4,name:'Sneha'}),
+(r5:Reader {id:5,name:'Sagar'});
+
+// Create Relationships
+MATCH (a:Author {id:1}),(b:Book {id:101})
+CREATE (a)-[:WROTE]->(b);
+
+MATCH (a:Author {id:2}),(b:Book {id:102})
+CREATE (a)-[:WROTE]->(b);
+
+MATCH (a:Author {id:3}),(b:Book {id:103})
+CREATE (a)-[:WROTE]->(b);
+
+MATCH (a:Author {id:4}),(b:Book {id:104})
+CREATE (a)-[:WROTE]->(b);
+
+MATCH (a:Author {id:5}),(b:Book {id:105})
+CREATE (a)-[:WROTE]->(b);
+
+// Publisher Relationships
+MATCH (p:Publisher {name:'Sage'}),(b:Book {id:101})
+CREATE (p)-[:PUBLISHED]->(b);
+
+MATCH (p:Publisher {name:'Navneet'}),(b:Book {id:102})
+CREATE (p)-[:PUBLISHED]->(b);
+
+MATCH (p:Publisher {name:'National Publisher'}),(b:Book {id:103})
+CREATE (p)-[:PUBLISHED]->(b);
+
+MATCH (p:Publisher {name:'Oxford'}),(b:Book {id:104})
+CREATE (p)-[:PUBLISHED]->(b);
+
+MATCH (p:Publisher {name:'Pearson'}),(b:Book {id:105})
+CREATE (p)-[:PUBLISHED]->(b);
+
+// Reader Relationships
+MATCH (r:Reader {id:1}),(b:Book {id:101})
+CREATE (r)-[:READS]->(b);
+
+MATCH (r:Reader {id:2}),(b:Book {id:101})
+CREATE (r)-[:READS]->(b);
+
+MATCH (r:Reader {id:3}),(b:Book {id:102})
+CREATE (r)-[:READS]->(b);
+
+MATCH (r:Reader {id:4}),(b:Book {id:103})
+CREATE (r)-[:READS]->(b);
+
+MATCH (r:Reader {id:5}),(b:Book {id:104})
+CREATE (r)-[:READS]->(b);
+
+// Review and Recommendation
+MATCH (r:Reader {id:1}),(b:Book {id:101})
+CREATE (r)-[:REVIEWS {rating:4}]->(b);
+
+MATCH (r:Reader {id:2}),(b:Book {id:101})
+CREATE (r)-[:RECOMMENDS]->(b);
+
+// Visualize Graph
+MATCH (n)-[r]->(m)
+RETURN n,r,m;
+
+// a. Authors who wrote Comics
+MATCH (a:Author)-[:WROTE]->(b:Book)
+WHERE b.type='Comics'
+RETURN a.name;
+
+// b. Count readers of books published by Sage
+MATCH (r:Reader)-[:READS]->(b:Book)<-[:PUBLISHED]-(p:Publisher)
+WHERE p.name='Sage'
+RETURN COUNT(DISTINCT r);
+
+// c. Publishers whose name starts with N
+MATCH (p:Publisher)
+WHERE p.name STARTS WITH 'N'
+RETURN p.name;
+
+// d. People who gave rating >= 3
+MATCH (r:Reader)-[rev:REVIEWS]->(b:Book)
+WHERE rev.rating >= 3
+RETURN DISTINCT r.name;
