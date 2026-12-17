@@ -1,0 +1,74 @@
+// 1. CREATE COMPANY NODES
+CREATE (:Company {name:'DELL'}),
+       (:Company {name:'HP'}),
+       (:Company {name:'Lenovo'});
+
+// 2. CREATE LAPTOP NODES
+CREATE (:Laptop {name:'Inspiron', ram:'8GB', storage:'512GB SSD', price:55000}),
+       (:Laptop {name:'Pavilion', ram:'16GB', storage:'1TB SSD', price:65000}),
+       (:Laptop {name:'ThinkPad', ram:'8GB', storage:'512GB SSD', price:60000});
+
+// 3. CREATE CUSTOMER NODES
+CREATE (:Customer {name:'Rahul', city:'Nashik'}),
+       (:Customer {name:'Amit', city:'Pune'}),
+       (:Customer {name:'Priya', city:'Mumbai'});
+
+// 4. MANUFACTURING RELATIONSHIPS
+MATCH (c:Company {name:'DELL'}), (l:Laptop {name:'Inspiron'})
+CREATE (c)-[:MANUFACTURES]->(l);
+
+MATCH (c:Company {name:'HP'}), (l:Laptop {name:'Pavilion'})
+CREATE (c)-[:MANUFACTURES]->(l);
+
+MATCH (c:Company {name:'Lenovo'}), (l:Laptop {name:'ThinkPad'})
+CREATE (c)-[:MANUFACTURES]->(l);
+
+// 5. PURCHASE RELATIONSHIPS
+MATCH (c:Customer {name:'Rahul'}), (l:Laptop {name:'Inspiron'})
+CREATE (c)-[:BUYS {date:'26/01/2023'}]->(l);
+
+MATCH (c:Customer {name:'Amit'}), (l:Laptop {name:'Pavilion'})
+CREATE (c)-[:BUYS {date:'26/01/2023'}]->(l);
+
+MATCH (c:Customer {name:'Priya'}), (l:Laptop {name:'Inspiron'})
+CREATE (c)-[:BUYS {date:'27/01/2023'}]->(l);
+
+// 6. RECOMMENDATION RELATIONSHIPS
+MATCH (c:Customer {name:'Rahul'}), (l:Laptop {name:'Inspiron'})
+CREATE (c)-[:RECOMMENDS]->(l);
+
+MATCH (c:Customer {name:'Amit'}), (l:Laptop {name:'Inspiron'})
+CREATE (c)-[:RECOMMENDS]->(l);
+
+MATCH (c:Customer {name:'Priya'}), (l:Laptop {name:'Pavilion'})
+CREATE (c)-[:RECOMMENDS]->(l);
+
+// 7. RATING RELATIONSHIPS
+MATCH (c:Customer {name:'Rahul'}), (l:Laptop {name:'Inspiron'})
+CREATE (c)-[:RATES {rating:5}]->(l);
+
+MATCH (c:Customer {name:'Amit'}), (l:Laptop {name:'Pavilion'})
+CREATE (c)-[:RATES {rating:4}]->(l);
+
+// 8. VISUALIZE GRAPH
+MATCH (n)-[r]->(m)
+RETURN n,r,m;
+
+// 9. QUERY A: Laptop Characteristics
+MATCH (l:Laptop {name:'Inspiron'})
+RETURN l;
+
+// 10. QUERY B: Customers Who Bought DELL Laptop
+MATCH (c:Customer)-[:BUYS]->(l:Laptop)<-[:MANUFACTURES]-(co:Company {name:'DELL'})
+RETURN c.name;
+
+// 11. QUERY C: Customers Who Purchased on 26/01/2023
+MATCH (c:Customer)-[r:BUYS]->(l:Laptop)
+WHERE r.date = '26/01/2023'
+RETURN c.name, l.name;
+
+// 12. QUERY D: Most Recommended Laptop
+MATCH (c:Customer)-[:RECOMMENDS]->(l:Laptop)
+RETURN l.name, COUNT(c) AS total
+ORDER BY total DESC
+LIMIT 1;
