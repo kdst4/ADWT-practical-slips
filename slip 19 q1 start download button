@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Download Progress</title>
+
+<style>
+body {
+    text-align: center;
+    margin-top: 100px;
+}
+
+progress {
+    width: 300px;
+    height: 25px;
+}
+</style>
+</head>
+
+<body>
+
+<h2>Download Progress</h2>
+
+<button onclick="startDownload()">Start Download</button>
+<br><br>
+
+<progress id="bar" value="0" max="100"></progress>
+<p id="msg">0%</p>
+
+<script>
+function startDownload() {
+    let value = 0;
+    let bar = document.getElementById("bar");
+
+    let timer = setInterval(function() {
+        value += 10;
+        bar.value = value;
+
+        document.getElementById("msg").innerHTML = value + "%";
+
+        if (value % 30 == 0) {
+            bar.style.accentColor =
+            ["red", "blue", "green", "orange"][value / 30 % 4];
+        }
+
+        if (value >= 100) {
+            clearInterval(timer);
+            document.getElementById("msg").innerHTML = "Download Complete!";
+        }
+    }, 1000);
+}
+</script>
+
+</body>
+</html>
