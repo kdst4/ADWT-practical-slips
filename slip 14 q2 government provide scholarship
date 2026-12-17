@@ -1,0 +1,41 @@
+// Create Student and Scholarship Nodes
+CREATE
+(s1:Student {id:1,name:'Rahul',category:'OBC',income:150000}),
+(s2:Student {id:2,name:'Amit',category:'SC',income:120000}),
+(s3:Student {id:3,name:'Priya',category:'OBC',income:180000}),
+(sh1:Scholarship {id:101,name:'Post Matric',category:'OBC',income_limit:250000}),
+(sh2:Scholarship {id:102,name:'Merit',category:'All',income_limit:300000});
+
+// Create Relationships
+MATCH (s:Student {id:1}), (sh:Scholarship {id:101})
+CREATE (s)-[:APPLIES_FOR]->(sh);
+
+MATCH (s:Student {id:3}), (sh:Scholarship {id:101})
+CREATE (s)-[:BENEFITTED_BY {year:'2020-2021'}]->(sh);
+
+MATCH (s1:Student {id:1}), (s2:Student {id:3})
+CREATE (s1)-[:RECOMMENDS]->(s2);
+
+// Visualize Graph
+MATCH (n)-[r]->(m)
+RETURN n,r,m;
+
+// a. List OBC Scholarships
+MATCH (s:Scholarship)
+WHERE s.category='OBC'
+RETURN s.name;
+
+// b. Count Benefitted Students
+MATCH (s:Student)-[r:BENEFITTED_BY]->(sh)
+WHERE r.year='2020-2021'
+RETURN COUNT(DISTINCT s);
+
+// c. Update Income Limit
+MATCH (s:Scholarship {name:'Post Matric'})
+SET s.income_limit=300000;
+
+// d. Most Popular Scholarship
+MATCH (s:Student)-[:BENEFITTED_BY]->(sh:Scholarship)
+RETURN sh.name, COUNT(s) AS total
+ORDER BY total DESC
+LIMIT 1;
