@@ -1,0 +1,68 @@
+<!-- index.html -->
+<html>
+<head>
+<title>Company Website</title>
+</head>
+<frameset rows="20%,80%">
+    <frame src="header.html">
+    <frameset cols="25%,75%">
+        <frame src="menu.html">
+        <frame src="home.html" name="content">
+    </frameset>
+</frameset>
+</html>
+
+
+<!-- header.html -->
+<html>
+<body>
+<h1 align="center">ABC Company</h1>
+</body>
+</html>
+
+
+<!-- menu.html -->
+<html>
+<body>
+<h3>Departments</h3>
+<a href="hr.html" target="content">HR</a><br>
+<a href="it.html" target="content">IT</a><br>
+<a href="sales.html" target="content">Sales</a>
+</body>
+</html>
+
+
+<!-- home.html -->
+<html>
+<body>
+<h2>Welcome to ABC Company</h2>
+<p>Select any department.</p>
+</body>
+</html>
+
+
+<!-- hr.html -->
+<html>
+<body>
+<h2>HR Department</h2>
+<p>Manages employees and recruitment.</p>
+</body>
+</html>
+
+
+<!-- it.html -->
+<html>
+<body>
+<h2>IT Department</h2>
+<p>Manages computers and software.</p>
+</body>
+</html>
+
+
+<!-- sales.html -->
+<html>
+<body>
+<h2>Sales Department</h2>
+<p>Manages products and customers.</p>
+</body>
+</html>
