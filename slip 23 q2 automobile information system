@@ -1,0 +1,91 @@
+// Create Automobile
+CREATE (a:Automobile {name:'Tata Motors'});
+
+// Create Vehicles
+CREATE (v1:Vehicle {
+ name:'Activa',
+ type:'Two-Wheeler',
+ price:80000,
+ mileage:'45 km/l'
+});
+
+CREATE (v2:Vehicle {
+ name:'Splendor',
+ type:'Two-Wheeler',
+ price:75000,
+ mileage:'60 km/l'
+});
+
+CREATE (v3:Vehicle {
+ name:'Nexon',
+ type:'Four-Wheeler',
+ price:900000,
+ mileage:'17 km/l'
+});
+
+// Create Customers
+CREATE (c1:Customer {name:'Rahul'});
+CREATE (c2:Customer {name:'Amit'});
+CREATE (c3:Customer {name:'Priya'});
+
+// Create Persons
+CREATE (p1:Person {name:'Raj'});
+CREATE (p2:Person {name:'Sneha'});
+
+// Create Relationships
+MATCH (a:Automobile),(v:Vehicle)
+CREATE (a)-[:MANUFACTURES]->(v);
+
+MATCH (c:Customer {name:'Rahul'}),
+(v:Vehicle {name:'Activa'})
+CREATE (c)-[:BUYS {date:'2026-12-01'}]->(v);
+
+MATCH (c:Customer {name:'Amit'}),
+(v:Vehicle {name:'Activa'})
+CREATE (c)-[:BUYS]->(v);
+
+MATCH (c:Customer {name:'Amit'}),
+(v:Vehicle {name:'Nexon'})
+CREATE (c)-[:BUYS]->(v);
+
+MATCH (c:Customer {name:'Priya'}),
+(v:Vehicle {name:'Nexon'})
+CREATE (c)-[:BUYS]->(v);
+
+// Recommend and Rate
+MATCH (p:Person {name:'Raj'}),
+(v:Vehicle {name:'Nexon'})
+CREATE (p)-[:RECOMMENDS]->(v);
+
+MATCH (p:Person {name:'Sneha'}),
+(v:Vehicle {name:'Nexon'})
+CREATE (p)-[:RECOMMENDS]->(v);
+
+MATCH (p:Person {name:'Raj'}),
+(v:Vehicle {name:'Activa'})
+CREATE (p)-[:RATES {rating:5}]->(v);
+
+
+// a. List characteristics of four-wheeler types
+MATCH (v:Vehicle {type:'Four-Wheeler'})
+RETURN v;
+
+
+// b. List customers who bought a two-wheeler
+MATCH (c:Customer)-[:BUYS]->(v:Vehicle)
+WHERE v.type='Two-Wheeler'
+RETURN DISTINCT c.name;
+
+
+// c. List customers who bought more than one type of vehicle
+MATCH (c:Customer)-[:BUYS]->(v:Vehicle)
+WITH c, COUNT(DISTINCT v.type) AS total
+WHERE total > 1
+RETURN c.name, total;
+
+
+// d. List the most recommended vehicle type
+MATCH (p:Person)-[:RECOMMENDS]->(v:Vehicle)
+RETURN v.name, v.type, COUNT(p) AS recommendations
+ORDER BY recommendations DESC
+LIMIT 1;
