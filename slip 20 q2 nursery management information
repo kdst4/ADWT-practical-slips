@@ -1,0 +1,93 @@
+// 1. CREATE PLANT NODES
+CREATE (:Plant {name:'Rose', type:'Flowering', price:50, qty:600}),
+       (:Plant {name:'Jasmine', type:'Flowering', price:40, qty:700}),
+       (:Plant {name:'Money Plant', type:'Indoor', price:30, qty:400}),
+       (:Plant {name:'Bougainvillea', type:'Creepers', price:80, qty:550}),
+       (:Plant {name:'Madhumalti', type:'Creepers', price:60, qty:650});
+
+// 2. CREATE FERTILIZER NODES
+CREATE (:Fertilizer {name:'Organic Fertilizer', price:200}),
+       (:Fertilizer {name:'Chemical Fertilizer', price:300});
+
+// 3. CREATE PRODUCT NODES
+CREATE (:Product {name:'Garden Pot', price:100}),
+       (:Product {name:'Water Sprayer', price:250});
+
+// 4. CREATE CUSTOMER NODES
+CREATE (:Customer {name:'Rahul', city:'Nashik'}),
+       (:Customer {name:'Amit', city:'Pune'}),
+       (:Customer {name:'Priya', city:'Mumbai'});
+
+// 5. CREATE SUPPLIER NODES
+CREATE (:Supplier {name:'ABC Nursery', city:'Nashik'}),
+       (:Supplier {name:'Green Garden', city:'Pune'}),
+       (:Supplier {name:'Nature Plants', city:'Mumbai'});
+
+// 6. CREATE APP NODE
+CREATE (:App {name:'Nursery App'});
+
+// 7. SUPPLIER RELATIONSHIPS
+MATCH (s:Supplier {name:'ABC Nursery'}), (p:Plant {name:'Rose'})
+CREATE (s)-[:SUPPLIES]->(p);
+
+MATCH (s:Supplier {name:'Green Garden'}), (p:Plant {name:'Bougainvillea'})
+CREATE (s)-[:SUPPLIES]->(p);
+
+MATCH (s:Supplier {name:'Nature Plants'}), (p:Plant {name:'Madhumalti'})
+CREATE (s)-[:SUPPLIES]->(p);
+
+MATCH (s:Supplier {name:'ABC Nursery'}), (p:Plant {name:'Jasmine'})
+CREATE (s)-[:SUPPLIES]->(p);
+
+// 8. CUSTOMER PURCHASE RELATIONSHIPS
+MATCH (c:Customer {name:'Rahul'}), (p:Plant {name:'Rose'})
+CREATE (c)-[:BUYS {date:date(), qty:600}]->(p);
+
+MATCH (c:Customer {name:'Amit'}), (p:Plant {name:'Jasmine'})
+CREATE (c)-[:BUYS {date:date(), qty:550}]->(p);
+
+MATCH (c:Customer {name:'Priya'}), (p:Plant {name:'Money Plant'})
+CREATE (c)-[:BUYS {date:date() - duration({days:1}), qty:300}]->(p);
+
+// 9. CUSTOMER RATING RELATIONSHIPS
+MATCH (c:Customer {name:'Rahul'}), (a:App {name:'Nursery App'})
+CREATE (c)-[:RATES {rating:5}]->(a);
+
+MATCH (c:Customer {name:'Amit'}), (a:App {name:'Nursery App'})
+CREATE (c)-[:RATES {rating:4}]->(a);
+
+// 10. CUSTOMER RECOMMENDATION
+MATCH (c:Customer {name:'Priya'}), (a:App {name:'Nursery App'})
+CREATE (c)-[:RECOMMENDS]->(a);
+
+// 11. FERTILIZER AND PRODUCT RELATIONSHIPS
+MATCH (p:Plant {name:'Rose'}), (f:Fertilizer {name:'Organic Fertilizer'})
+CREATE (p)-[:REQUIRES]->(f);
+
+MATCH (p:Plant {name:'Jasmine'}), (pr:Product {name:'Garden Pot'})
+CREATE (p)-[:REQUIRES]->(pr);
+
+// 12. VISUALIZE GRAPH
+MATCH (n)-[r]->(m)
+RETURN n,r,m;
+
+// 13. QUERY A: LIST TYPES OF PLANTS
+MATCH (p:Plant)
+RETURN DISTINCT p.type;
+
+// 14. QUERY B: LIST POPULAR FLOWERING PLANTS
+MATCH (p:Plant {type:'Flowering'})
+RETURN p.name, p.qty
+ORDER BY p.qty DESC;
+
+// 15. QUERY C: PLANTS SOLD WHERE QTY > 500 IN LAST 2 DAYS
+MATCH (c:Customer)-[r:BUYS]->(p:Plant)
+WHERE r.qty > 500
+AND r.date >= date() - duration({days:2})
+AND r.date <= date()
+RETURN DISTINCT p.name, r.qty;
+
+// 16. QUERY D: SUPPLIERS IN DECREASING ORDER WHO SUPPLY CREEPERS
+MATCH (s:Supplier)-[:SUPPLIES]->(p:Plant {type:'Creepers'})
+RETURN s.name, COUNT(p) AS totalPlants
+ORDER BY totalPlants DESC;
