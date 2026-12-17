@@ -1,0 +1,111 @@
+// Create Doctor Nodes
+CREATE
+(d1:Doctor {id:1,name:'Rahul Patil',area:'Seren Meadows'}),
+(d2:Doctor {id:2,name:'Amit Shah',area:'Kothrud'}),
+(d3:Doctor {id:3,name:'Priya Desai',area:'Seren Meadows'}),
+(d4:Doctor {id:4,name:'Sneha Joshi',area:'Baner'}),
+(d5:Doctor {id:5,name:'Raj Mehta',area:'Pune'});
+
+// Create Specialization Nodes
+CREATE
+(s1:Specialization {name:'Orthopedic'}),
+(s2:Specialization {name:'Pediatrics'}),
+(s3:Specialization {name:'Heart Specialist'}),
+(s4:Specialization {name:'ENT'}),
+(s5:Specialization {name:'Gynaec'});
+
+// Create Hospital Nodes
+CREATE
+(h1:Hospital {id:1,name:'City Hospital'}),
+(h2:Hospital {id:2,name:'Sahyadri Hospital'}),
+(h3:Hospital {id:3,name:'Ruby Hospital'}),
+(h4:Hospital {id:4,name:'Seren Hospital'});
+
+// Create Person Nodes
+CREATE
+(p1:Person {id:1,name:'Rahul'}),
+(p2:Person {id:2,name:'Amit'}),
+(p3:Person {id:3,name:'Priya'}),
+(p4:Person {id:4,name:'Sneha'}),
+(p5:Person {id:5,name:'Sagar'});
+
+// Create Clinic Nodes
+CREATE
+(c1:Clinic {id:1,name:'Patil Clinic'});
+
+// Specialization Relationships
+MATCH (d:Doctor {id:1}),(s:Specialization {name:'Orthopedic'})
+CREATE (d)-[:SPECIALIZED_IN]->(s);
+
+MATCH (d:Doctor {id:2}),(s:Specialization {name:'Pediatrics'})
+CREATE (d)-[:SPECIALIZED_IN]->(s);
+
+MATCH (d:Doctor {id:3}),(s:Specialization {name:'Pediatrics'})
+CREATE (d)-[:SPECIALIZED_IN]->(s);
+
+MATCH (d:Doctor {id:4}),(s:Specialization {name:'ENT'})
+CREATE (d)-[:SPECIALIZED_IN]->(s);
+
+MATCH (d:Doctor {id:5}),(s:Specialization {name:'Heart Specialist'})
+CREATE (d)-[:SPECIALIZED_IN]->(s);
+
+// Hospital Relationships
+MATCH (d:Doctor {id:1}),(h:Hospital {id:1})
+CREATE (d)-[:VISITS]->(h);
+
+MATCH (d:Doctor {id:2}),(h:Hospital {id:1})
+CREATE (d)-[:VISITS]->(h);
+
+MATCH (d:Doctor {id:2}),(h:Hospital {id:2})
+CREATE (d)-[:VISITS]->(h);
+
+MATCH (d:Doctor {id:2}),(h:Hospital {id:3})
+CREATE (d)-[:VISITS]->(h);
+
+MATCH (d:Doctor {id:3}),(h:Hospital {id:4})
+CREATE (d)-[:VISITS]->(h);
+
+MATCH (d:Doctor {id:4}),(h:Hospital {id:2})
+CREATE (d)-[:VISITS]->(h);
+
+// Clinic Relationship
+MATCH (d:Doctor {id:1}),(c:Clinic {id:1})
+CREATE (d)-[:OWNS]->(c);
+
+// Review and Recommendation
+MATCH (p:Person {id:1}),(d:Doctor {id:2})
+CREATE (p)-[:REVIEWS {rating:5}]->(d);
+
+MATCH (p:Person {id:2}),(d:Doctor {id:2})
+CREATE (p)-[:RECOMMENDS]->(d);
+
+MATCH (p:Person {id:3}),(d:Doctor {id:2})
+CREATE (p)-[:RECOMMENDS]->(d);
+
+// Visualize Graph
+MATCH (n)-[r]->(m)
+RETURN n,r,m;
+
+// a. Orthopedic doctors in Seren Meadows
+MATCH (d:Doctor)-[:SPECIALIZED_IN]->(s:Specialization)
+WHERE s.name='Orthopedic' AND d.area='Seren Meadows'
+RETURN d.name;
+
+// b. Doctors with Pediatrics specialization
+MATCH (d:Doctor)-[:SPECIALIZED_IN]->(s:Specialization)
+WHERE s.name='Pediatrics'
+RETURN d.name;
+
+// c. Most recommended Pediatrics doctors in Seren Meadows
+MATCH (p:Person)-[:RECOMMENDS]->(d:Doctor)
+      -[:SPECIALIZED_IN]->(s:Specialization)
+WHERE s.name='Pediatrics' AND d.area='Seren Meadows'
+RETURN d.name,COUNT(p) AS recommendations
+ORDER BY recommendations DESC
+LIMIT 1;
+
+// d. Doctors visiting more than 2 hospitals
+MATCH (d:Doctor)-[:VISITS]->(h:Hospital)
+WITH d,COUNT(DISTINCT h) AS total
+WHERE total>2
+RETURN d.name,total;
