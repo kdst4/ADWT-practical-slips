@@ -1,0 +1,90 @@
+// Create Customer Nodes
+CREATE
+(c1:Customer {id:1,name:'Sagar'}),
+(c2:Customer {id:2,name:'Rahul'}),
+(c3:Customer {id:3,name:'Sneha'}),
+(c4:Customer {id:4,name:'Amit'}),
+(c5:Customer {id:5,name:'Sonal'});
+
+// Create Company Nodes
+CREATE
+(co1:Company {name:'Swiggy'}),
+(co2:Company {name:'Zomato'});
+
+// Create Hotel Nodes
+CREATE
+(h1:Hotel {id:1,name:'Hotel Taj',area:'Nashik',rating:5}),
+(h2:Hotel {id:2,name:'Hotel Sai',area:'Pune',rating:4}),
+(h3:Hotel {id:3,name:'Hotel Royal',area:'Nashik',rating:3}),
+(h4:Hotel {id:4,name:'Hotel Spice',area:'Nashik',rating:4}),
+(h5:Hotel {id:5,name:'Hotel Star',area:'Mumbai',rating:5});
+
+// Create Order Nodes
+CREATE
+(o1:Order {id:101,date:'2023-01-01',amount:500}),
+(o2:Order {id:102,date:'2023-01-01',amount:700}),
+(o3:Order {id:103,date:'2023-02-01',amount:300}),
+(o4:Order {id:104,date:'2023-01-01',amount:400}),
+(o5:Order {id:105,date:'2023-03-01',amount:600});
+
+// Create Relationships
+MATCH (c:Customer {id:1}),(o:Order {id:101})
+CREATE (c)-[:PLACES_ORDER]->(o);
+
+MATCH (c:Customer {id:2}),(o:Order {id:102})
+CREATE (c)-[:PLACES_ORDER]->(o);
+
+MATCH (c:Customer {id:3}),(o:Order {id:103})
+CREATE (c)-[:PLACES_ORDER]->(o);
+
+MATCH (c:Customer {id:4}),(o:Order {id:104})
+CREATE (c)-[:PLACES_ORDER]->(o);
+
+MATCH (c:Customer {id:5}),(o:Order {id:105})
+CREATE (c)-[:PLACES_ORDER]->(o);
+
+// Connect Companies and Hotels
+MATCH (co:Company {name:'Swiggy'}),(h:Hotel)
+CREATE (co)-[:CONNECTED_TO]->(h);
+
+MATCH (co:Company {name:'Zomato'}),(h:Hotel)
+CREATE (co)-[:CONNECTED_TO]->(h);
+
+// Rating Relationships
+MATCH (c:Customer {id:1}),(h:Hotel {id:1})
+CREATE (c)-[:RATES {stars:5}]->(h);
+
+// Recommendation
+MATCH (c:Customer {id:1}),(h:Hotel {id:1})
+CREATE (c)-[:RECOMMENDS]->(h);
+
+// Offer
+MATCH (co:Company {name:'Swiggy'}),(o:Order {id:101})
+CREATE (co)-[:PROVIDES_OFFER {discount:10}]->(o);
+
+// Visualize Graph
+MATCH (n)-[r]->(m)
+RETURN n,r,m;
+
+// a. Count customers who ordered on 1/1/2023
+MATCH (c:Customer)-[:PLACES_ORDER]->(o:Order)
+WHERE o.date='2023-01-01'
+RETURN COUNT(DISTINCT c);
+
+// b. Customers whose name starts with S and use Swiggy
+MATCH (c:Customer)-[:PLACES_ORDER]->(o:Order)
+MATCH (co:Company {name:'Swiggy'})-[:PROVIDES_OFFER]->(o)
+WHERE c.name STARTS WITH 'S'
+RETURN DISTINCT c.name;
+
+// c. Hotels having rating >= 4
+MATCH (h:Hotel)
+WHERE h.rating >= 4
+RETURN h.name,h.rating;
+
+// d. Most recommended hotels in Nashik
+MATCH (c:Customer)-[r:RECOMMENDS]->(h:Hotel)
+WHERE h.area='Nashik'
+RETURN h.name,COUNT(r) AS total
+ORDER BY total DESC
+LIMIT 1;
