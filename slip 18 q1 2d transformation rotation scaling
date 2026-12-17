@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>2D Transformation</title>
+
+<style>
+body {
+    text-align: center;
+}
+
+.container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 80vh;
+}
+
+img {
+    width: 200px;
+    height: 200px;
+    transition: 1s;
+}
+
+/* Rotation */
+img:hover {
+    transform: rotate(45deg) scale(1.2) translate(30px,20px);
+}
+</style>
+</head>
+
+<body>
+
+<h2>2D Transformation</h2>
+
+<div class="container">
+    <img src="image.jpg" alt="Sample Image">
+</div>
+
+</body>
+</html>
