@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>3D Text Effects</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            text-align: center;
+            background: lightblue;
+            padding: 30px;
+        }
+
+        h1 {
+            color: white;
+            font-size: 50px;
+            text-shadow: 2px 2px 2px black,
+                         4px 4px 2px gray,
+                         6px 6px 2px black;
+        }
+
+        .box {
+            width: 300px;
+            margin: 20px auto;
+            padding: 15px;
+            background: white;
+            border: 2px solid black;
+        }
+
+        .shadow {
+            text-shadow: 3px 3px 5px red;
+        }
+
+        .overflow {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .wrap {
+            overflow-wrap: break-word;
+        }
+
+        .style {
+            text-transform: uppercase;
+            letter-spacing: 5px;
+            word-spacing: 10px;
+            color: blue;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>3D TEXT EFFECT</h1>
+
+    <div class="box">
+        <h2 class="shadow">Text Shadow Effect</h2>
+    </div>
+
+    <div class="box">
+        <h2 class="overflow">
+            This is an example of Text Overflow Effect
+        </h2>
+    </div>
+
+    <div class="box">
+        <h2 class="wrap">
+            ThisIsAnExampleOfWordWrappingEffectInCSS3
+        </h2>
+    </div>
+
+    <div class="box">
+        <h2 class="style">CSS Text Effects</h2>
+    </div>
+
+</body>
+</html>
