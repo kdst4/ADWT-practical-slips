@@ -1,0 +1,54 @@
+// Create Movie Nodes
+CREATE
+(m1:Movie {id:1,name:'Pathaan',year:2023,business:1000,awards:3}),
+(m2:Movie {id:2,name:'Jawan',year:2023,business:1200,awards:4}),
+(m3:Movie {id:3,name:'Dangal',year:2016,business:800,awards:2}),
+(m4:Movie {id:4,name:'Chennai Express',year:2013,business:500,awards:3}),
+(m5:Movie {id:5,name:'3 Idiots',year:2009,business:600,awards:5});
+
+// Create Actor Nodes
+CREATE
+(a1:Actor {id:1,name:'Shahrukh Khan',age:60}),
+(a2:Actor {id:2,name:'Aamir Khan',age:61}),
+(a3:Actor {id:3,name:'Deepika Padukone',age:40}),
+(a4:Actor {id:4,name:'Kajol',age:52}),
+(a5:Actor {id:5,name:'Kareena Kapoor',age:46});
+
+// Create Relationships
+MATCH (a:Actor {name:'Shahrukh Khan'}), (m:Movie {name:'Pathaan'})
+CREATE (a)-[:ACTED_IN]->(m);
+
+MATCH (a:Actor {name:'Shahrukh Khan'}), (m:Movie {name:'Jawan'})
+CREATE (a)-[:ACTED_IN]->(m);
+
+MATCH (a:Actor {name:'Deepika Padukone'}), (m:Movie {name:'Chennai Express'})
+CREATE (a)-[:ACTED_IN]->(m);
+
+MATCH (a:Actor {name:'Aamir Khan'}), (m:Movie {name:'Dangal'})
+CREATE (a)-[:ACTED_IN]->(m);
+
+MATCH (a:Actor {name:'Aamir Khan'}), (m:Movie {name:'3 Idiots'})
+CREATE (a)-[:ACTED_IN]->(m);
+
+// Visualize Graph
+MATCH (a:Actor)-[r:ACTED_IN]->(m:Movie)
+RETURN a,r,m;
+
+// a. Movie with highest business
+MATCH (m:Movie)
+RETURN m.name,m.business
+ORDER BY m.business DESC
+LIMIT 1;
+
+// b. Display movies with actors
+MATCH (a:Actor)-[:ACTED_IN]->(m:Movie)
+RETURN m,a;
+
+// c. Movies of Shahrukh Khan
+MATCH (a:Actor {name:'Shahrukh Khan'})-[:ACTED_IN]->(m:Movie)
+RETURN m.name;
+
+// d. Movies having more than 2 awards
+MATCH (m:Movie)
+WHERE m.awards > 2
+RETURN m.name,m.awards;
